@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paisaje de Atardecer Animado</title>
+    <style>
+        /* Configuraciones generales de la página */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #10002b;
+        }
+
+        /* Contenedor principal que dibuja el cielo con un degradado */
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #10002b 0%, #3c096c 30%, #7b2cbf 55%, #e0aaff 75%, #ff9e00 100%);
+        }
+
+        /* El Sol animado */
+        .sun {
+            position: absolute;
+            bottom: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px; /* Sol mucho más grande */
+            height: 160px;
+            background: #ffffff; /* Núcleo más brillante */
+            border: 4px solid #ffea00;
+            border-radius: 50%;
+            /* Resplandor mucho más pronunciado y expansivo */
+            box-shadow: 0 0 50px 20px rgba(255, 234, 0, 0.9), 0 0 120px 60px rgba(255, 158, 0, 0.8);
+            /* Animación para simular que el sol baja y cambia de color */
+        animation: sunset 10s infinite alternate ease-in-out;
+        z-index: 1;
+    }
+
+    /* Contenedor de las montañas */
+    .mountains {
+        position: absolute;
+        bottom: 20%;
+        width: 100%;
+        height: 40vh; /* Ajustado para cubrir exactamente la altura de las montañas */
+        z-index: 2;
+    }
+
+    /* Dibujo de montañas usando clip-path en lugar de bordes para un control perfecto */
+    .mountain {
+        position: absolute;
+        bottom: 0;
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    /* Montaña izquierda (más oscura por perspectiva) */
+    .mountain-1 {
+        width: 70vw;
+        height: 30vh;
+        background-color: #1a0033;
+        left: -15vw;
+        z-index: 2;
+    }
+
+    /* Montaña derecha (más grande y al frente) */
+    .mountain-2 {
+        width: 90vw;
+        height: 40vh;
+        background-color: #0d001a;
+        right: -20vw;
+        z-index: 3;
+    }
+
+    /* Montaña central (en el fondo) */
+    .mountain-3 {
+        width: 50vw;
+        height: 25vh;
+        background-color: #2a004d;
+        left: 30vw;
+        z-index: 1;
+    }
+
+    /* El lago o mar en la parte inferior */
+    .water {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 20%;
+            background: linear-gradient(to bottom, #d06000 0%, #7b2cbf 50%, #10002b 100%);
+            overflow: hidden;
+            z-index: 4;
+        }
+
+        /* Reflejo del sol en el agua */
+        .reflection {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px; /* Ajustado al nuevo tamaño del sol */
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(255, 234, 0, 0.8), rgba(255, 158, 0, 0.2), transparent);
+            filter: blur(15px);
+            animation: reflection-move 10s infinite alternate ease-in-out;
+        }
+
+        /* Líneas horizontales para simular el movimiento del agua */
+        .wave {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            height: 2px;
+            border-radius: 50%;
+            animation: ripple 4s infinite linear;
+        }
+
+        /* Pájaros volando */
+        .bird {
+            position: absolute;
+            z-index: 1;
+            animation: fly linear infinite;
+        }
+        
+        /* Diferentes velocidades y posiciones para cada pájaro */
+        .bird1 { top: 20%; left: -10%; animation-duration: 25s; animation-delay: 0s; }
+        .bird2 { top: 15%; left: -10%; animation-duration: 30s; animation-delay: 5s; }
+        .bird3 { top: 25%; left: -10%; animation-duration: 22s; animation-delay: 2s; }
+        .bird4 { top: 18%; left: -10%; animation-duration: 28s; animation-delay: 12s; }
+
+        /* --- ESTILOS NUEVOS: Frase y Nubes --- */
+        
+        /* Contenedor del texto motivacional */
+        .quote-container {
+            position: absolute;
+            top: 25%; /* Texto movido más abajo para que no estorbe */
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            pointer-events: none; /* Permite hacer clic a través del texto */
+        }
+
+        .quote {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 3.5vw;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.5); /* Sombra elegante, no exagerada */
+            margin: 0;
+            padding: 0 20px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .quote { font-size: 6vw; top: 15%; }
+        }
+
+        /* Nubes decorativas para acompañar la frase */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5); /* Ligeramente más visibles */
+            border-radius: 50px;
+            z-index: 5; /* Encima del sol y montañas */
+            filter: blur(10px); /* Difuminado un poco más suave para que destaquen más */
+            animation: moveClouds linear infinite;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+        }
+
+        .cloud1 { width: 120px; height: 35px; top: 25%; left: -150px; animation-duration: 45s; }
+        .cloud1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud1::after { width: 50px; height: 50px; top: -20px; left: 60px; }
+
+        .cloud2 { width: 160px; height: 45px; top: 10%; left: -200px; animation-duration: 65s; animation-delay: 15s; }
+        .cloud2::before { width: 75px; height: 75px; top: -40px; left: 25px; }
+        .cloud2::after { width: 65px; height: 65px; top: -25px; left: 75px; }
+
+        .cloud3 { width: 100px; height: 30px; top: 35%; left: -120px; animation-duration: 35s; animation-delay: 5s; }
+        .cloud3::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud3::after { width: 40px; height: 40px; top: -15px; left: 50px; }
+
+        /* NUEVAS NUBES AGREGADAS */
+        .cloud4 { width: 140px; height: 40px; top: 18%; left: -180px; animation-duration: 55s; animation-delay: 2s; }
+        .cloud4::before { width: 65px; height: 65px; top: -35px; left: 20px; }
+        .cloud4::after { width: 55px; height: 55px; top: -25px; left: 65px; }
+
+        .cloud5 { width: 180px; height: 50px; top: 5%; left: -250px; animation-duration: 70s; animation-delay: 25s; }
+        .cloud5::before { width: 85px; height: 85px; top: -45px; left: 30px; }
+        .cloud5::after { width: 75px; height: 75px; top: -30px; left: 85px; }
+
+        .cloud6 { width: 90px; height: 25px; top: 28%; left: -100px; animation-duration: 40s; animation-delay: 10s; }
+        .cloud6::before { width: 45px; height: 45px; top: -20px; left: 15px; }
+        .cloud6::after { width: 35px; height: 35px; top: -15px; left: 40px; }
+        
+        .cloud7 { width: 130px; height: 35px; top: 40%; left: -160px; animation-duration: 50s; animation-delay: 35s; }
+        .cloud7::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud7::after { width: 50px; height: 50px; top: -20px; left: 60px; }
+
+        /* --- FIN ESTILOS NUEVOS --- */
+
+        /* --- ESTRELLAS Y CONSTELACIÓN --- */
+        
+        /* Fondo estrellado estático */
+        .starfield {
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 60%;
+            background-image: 
+                radial-gradient(2px 2px at 15% 15%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1.5px 1.5px at 25% 45%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 45% 20%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 60% 50%, rgba(255,255,255,0.4), transparent),
+                radial-gradient(2.5px 2.5px at 80% 10%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 90% 30%, rgba(255,255,255,0.5), transparent);
+            background-size: 200px 200px;
+            background-repeat: repeat;
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        /* Contenedor de la constelación (Aries) */
+        .constellation-container {
+            position: absolute;
+            top: 5%;
+            right: 8%; /* Movida a la esquina superior derecha */
+            left: auto;
+            z-index: 1;
+            opacity: 0.85;
+            transform: scale(0.75); /* Ligeramente más pequeña para que encaje perfecto */
+            transform-origin: top right;
+            animation: twinkle 4s infinite alternate;
+        }
+
+        /* Estrellas fugaces MUCHO más reales (ya no parecen palos) */
+        .shooting-star {
+            position: absolute;
+            width: 150px; /* Largo de la estela */
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,1));
+            border-radius: 50%;
+            transform: rotate(-35deg);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* La "cabeza" brillante de la estrella fugaz */
+        .shooting-star::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.9);
+        }
+
+        /* Diferentes tiempos y posiciones */
+        .ss1 { top: 5%; left: 70%; animation: shooting 4s infinite 1s; }
+        .ss2 { top: -10%; left: 40%; animation: shooting 7s infinite 4s; }
+        .ss3 { top: 20%; left: 90%; animation: shooting 5s infinite 7s; }
+
+        @keyframes shooting {
+            0% { transform: translate(0, 0) rotate(-35deg); opacity: 0; }
+            5% { opacity: 1; }
+            15% { transform: translate(-400px, 280px) rotate(-35deg); opacity: 0; }
+            100% { transform: translate(-400px, 280px) rotate(-35deg); opacity: 0; }
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* Animaciones (Keyframes) */
+        
+        /* Animación del sol bajando y poniéndose naranja */
+        @keyframes sunset {
+            0% { 
+                bottom: 35%; 
+                background: #ffffff; 
+                border-color: #ffea00;
+                box-shadow: 0 0 50px 20px rgba(255, 234, 0, 0.9), 0 0 120px 60px rgba(255, 158, 0, 0.8); 
+            }
+            100% { 
+                bottom: 18%; 
+                background: #ffecb3; 
+                border-color: #ff9e00;
+                box-shadow: 0 0 60px 25px rgba(255, 84, 0, 1), 0 0 140px 70px rgba(208, 0, 0, 0.8); 
+            }
+        }
+
+        /* Animación del reflejo acompañando al sol */
+        @keyframes reflection-move {
+            0% { 
+                background: linear-gradient(to bottom, rgba(255, 234, 0, 0.8), rgba(255, 158, 0, 0.2), transparent); 
+                opacity: 1;
+            }
+            100% { 
+                background: linear-gradient(to bottom, rgba(255, 84, 0, 0.8), rgba(208, 0, 0, 0.2), transparent); 
+                opacity: 0.7;
+            }
+        }
+
+        /* Animación de los pájaros cruzando la pantalla */
+        @keyframes fly {
+            0% { transform: translateX(0vw) scale(0.6) translateY(0); }
+            50% { transform: translateX(50vw) scale(1) translateY(-30px); }
+            100% { transform: translateX(110vw) scale(0.6) translateY(20px); }
+        }
+
+        /* Animación de las nubes */
+        @keyframes moveClouds {
+            0% { transform: translateX(-200px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        /* --- ESTILOS PARA LA ANIMACIÓN DEL CLIC Y SORPRESA --- */
+        .instruction {
+            position: absolute;
+            bottom: 15%;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 2vw;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8); /* Sombra muy sutil */
+            z-index: 15;
+            pointer-events: none;
+            /* Se eliminó la animación de parpadeo para mayor elegancia */
+        }
+
+        @media (max-width: 768px) {
+            .instruction { font-size: 4vw; bottom: 10%; }
+        }
+
+        .birthday-text {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.1);
+            color: #ffffff;
+            font-size: 7vw;
+            font-weight: bold;
+            letter-spacing: 2px;
+            /* Sombra elegante que parece brillar suavemente con el sol */
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.7), 0 0 30px rgba(255, 255, 255, 0.4);
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efecto rebote */
+            text-align: center;
+            width: 100%;
+        }
+
+        .birthday-text.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .click-ripple {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: rippleClick 0.6s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .click-spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fffea0;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 3px rgba(255, 234, 0, 0.8);
+            pointer-events: none;
+            z-index: 100;
+            animation: sparkClick 0.8s ease-out forwards;
+        }
+
+        @keyframes rippleClick {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 120px; height: 120px; opacity: 0; border-width: 0; }
+        }
+
+        .click-spark {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            /* Usamos una variable CSS para que la duración pueda ser aleatoria */
+            animation: sparkClick var(--duration, 0.8s) ease-out forwards;
+        }
+
+        @keyframes sparkClick {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { 
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); 
+                opacity: 0; 
+            }
+        }
+
+        /* --- ESTILOS PARA COHETES PIROTÉCNICOS --- */
+        .rocket {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: #ffffff;
+            border-radius: 50px;
+            box-shadow: 0 0 15px 5px rgba(255, 200, 0, 1), 0 15px 10px rgba(255, 100, 0, 0.8);
+            pointer-events: none;
+            z-index: 90; /* Detrás de los textos pero frente a montañas */
+        }
+
+        .firework-spark {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 95;
+            animation: fwSpark 1.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes fwSpark {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            50% { opacity: 1; }
+            /* Se añade gravedad sumando 80px a la posición vertical final (caída) */
+            100% { 
+                transform: translate(var(--tx), calc(var(--ty) + 80px)) scale(0); 
+                opacity: 0; 
+            }
+        }
+
+        /* --- ESTILOS NUEVOS: Luciérnagas y Reflejos en el Agua --- */
+        .firefly {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: #d4ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 8px 3px rgba(212, 255, 0, 0.8);
+            pointer-events: none;
+            z-index: 15; /* Delante de las montañas oscuras */
+            animation: floatFirefly 4s ease-in-out infinite alternate, blinkFirefly 3s infinite alternate;
+        }
+
+        @keyframes floatFirefly {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(calc(var(--moveX) * 1px), calc(var(--moveY) * 1px)); }
+        }
+
+        @keyframes blinkFirefly {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        #waterFlash {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 6; /* Por encima de las olas */
+            overflow: hidden;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Fondo estrellado estático -->
+        <div class="starfield"></div>
+
+        <!-- Constelación (Tipo Aries, como en la imagen) -->
+        <div class="constellation-container">
+            <svg viewBox="0 0 250 200" width="250" height="200" style="filter: drop-shadow(0px 0px 5px rgba(255,255,255,0.5));">
+                <!-- Líneas -->
+                <line x1="30" y1="40" x2="150" y2="100" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                <line x1="150" y1="100" x2="200" y2="140" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                <line x1="200" y1="140" x2="195" y2="180" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                
+                <!-- Estrellas principales -->
+                <circle cx="30" cy="40" r="4.5" fill="#ffffff" />
+                <circle cx="150" cy="100" r="5.5" fill="#ffffff" />
+                <circle cx="200" cy="140" r="3.5" fill="#ffffff" />
+                <circle cx="195" cy="180" r="3.5" fill="#ffffff" />
+                
+                <!-- Destellos en cruz para las estrellas más brillantes (imita tu imagen) -->
+                <path d="M30 25 L30 55 M15 40 L45 40" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+                <path d="M150 80 L150 120 M130 100 L170 100" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+            </svg>
+        </div>
+
+        <!-- Estrellas Fugaces -->
+        <div class="shooting-star ss1"></div>
+        <div class="shooting-star ss2"></div>
+        <div class="shooting-star ss3"></div>
+
+        <!-- Cielo y Sol -->
+        <div class="sun"></div>
+        
+        <!-- Frase Motivacional -->
+        <div class="quote-container">
+            <h1 class="quote">Alexa, aunque veas nubes, tú eres sol</h1>
+        </div>
+
+        <!-- Textos de la Sorpresa (Sin emojis para mantener la elegancia) -->
+        <div id="instruction" class="instruction">Haz click para ver la sorpresa</div>
+        <div id="birthday" class="birthday-text">¡Feliz cumpleaños!</div>
+
+        <!-- Nubes animadas (Ahora son 7 nubes) -->
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+        <div class="cloud cloud4"></div>
+        <div class="cloud cloud5"></div>
+        <div class="cloud cloud6"></div>
+        <div class="cloud cloud7"></div>
+
+        <!-- Pájaros generados con SVG en línea para no depender de imágenes externas -->
+        <div class="bird bird1">
+            <svg width="40" height="25" viewBox="0 0 30 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 10C10 5 0 10 0 10C0 10 5 -2 15 5C25 -2 30 10 30 10C30 10 20 5 15 10Z" fill="#1a0033"/>
+            </svg>
+        </div>
+        <div class="bird bird2">
+            <svg width="25" height="15" viewBox="0 0 30 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 10C10 5 0 10 0 10C0 10 5 -2 15 5C25 -2 30 10 30 10C30 10 20 5 15 10Z" fill="#1a0033"/>
+            </svg>
+        </div>
+        <div class="bird bird3">
+            <svg width="30" height="18" viewBox="0 0 30 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 10C10 5 0 10 0 10C0 10 5 -2 15 5C25 -2 30 10 30 10C30 10 20 5 15 10Z" fill="#1a0033"/>
+            </svg>
+        </div>
+        <div class="bird bird4">
+            <svg width="20" height="12" viewBox="0 0 30 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 10C10 5 0 10 0 10C0 10 5 -2 15 5C25 -2 30 10 30 10C30 10 20 5 15 10Z" fill="#1a0033"/>
+            </svg>
+        </div>
+
+        <!-- Montañas (Siluetas) -->
+        <div class="mountains" id="mountainsContainer">
+            <div class="mountain mountain-3"></div>
+            <div class="mountain mountain-1"></div>
+            <div class="mountain mountain-2"></div>
+        </div>
+
+        <!-- Agua y Reflejo del Sol -->
+        <div class="water">
+            <div class="reflection"></div>
+            <!-- Olas decorativas simuladas con divs -->
+            <div class="wave" style="top: 20%; left: 10%; width: 50px;"></div>
+            <div class="wave" style="top: 50%; left: 70%; width: 80px;"></div>
+            <div class="wave" style="top: 80%; left: 30%; width: 40px;"></div>
+            
+            <!-- Contenedor para los destellos pirotécnicos en el agua -->
+            <div id="waterFlash"></div>
+        </div>
+    </div>
+
+    <!-- Script para la animación al hacer clic -->
+    <script>
+        let isSurpriseRevealed = false;
+
+        // --- LÓGICA DE LUCIÉRNAGAS ---
+        function createFireflies() {
+            // Asignamos las luciérnagas directamente DENTRO de cada montaña
+            const mountains = document.querySelectorAll('.mountain');
+            
+            // Como las montañas ahora son máscaras exactas, cualquier luciérnaga fuera 
+            // del triángulo se oculta automáticamente. Generamos más para que se vea tupido.
+            const firefliesPerMountain = [30, 40, 80]; // Cantidades según el tamaño de cada montaña
+
+            mountains.forEach((mountain, index) => {
+                for (let i = 0; i < firefliesPerMountain[index]; i++) {
+                    const firefly = document.createElement('div');
+                    firefly.className = 'firefly';
+                    
+                    // Posicionamiento en toda el área de la montaña 
+                    firefly.style.left = Math.random() * 100 + '%';
+                    firefly.style.bottom = Math.random() * 100 + '%'; 
+                    
+                    // Movimiento aleatorio suave
+                    firefly.style.setProperty('--moveX', (Math.random() - 0.5) * 30);
+                    firefly.style.setProperty('--moveY', (Math.random() - 0.5) * 15);
+                    
+                    // Tiempos aleatorios para que no parpadeen/se muevan al mismo tiempo
+                    firefly.style.animationDelay = (Math.random() * 5) + 's, ' + (Math.random() * 5) + 's';
+                    firefly.style.animationDuration = (3 + Math.random() * 3) + 's, ' + (2 + Math.random() * 2) + 's';
+                    
+                    mountain.appendChild(firefly);
+                }
+            });
+        }
+        
+        // Inicializar luciérnagas al cargar
+        createFireflies();
+
+        document.addEventListener('click', function(e) {
+            // Mostrar la sorpresa al primer clic
+            if (!isSurpriseRevealed) {
+                const instruction = document.getElementById('instruction');
+                const birthday = document.getElementById('birthday');
+                
+                // Ocultar texto de instrucciones
+                instruction.style.opacity = '0';
+                instruction.style.transition = 'opacity 0.5s';
+                
+                // Mostrar "¡Feliz cumpleaños!"
+                birthday.classList.add('show');
+                
+                isSurpriseRevealed = true;
+            }
+
+            // 1. Crear una onda expansiva (Ripple)
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = e.clientX + 'px';
+            ripple.style.top = e.clientY + 'px';
+            document.body.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+
+            // 2. Crear MUCHAS chispas luminosas (como fuegos artificiales)
+            const numSparks = 40; // ¡De 8 a 40 chispas!
+            const colors = ['#fffea0', '#ffea00', '#ff9e00', '#ffffff', '#e0aaff', '#7b2cbf']; // Colores del atardecer
+
+            for (let i = 0; i < numSparks; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'click-spark';
+                spark.style.left = e.clientX + 'px';
+                spark.style.top = e.clientY + 'px';
+                
+                // Tamaños aleatorios para las chispas (hace que se vea en 3D)
+                const size = Math.random() * 5 + 2; 
+                spark.style.width = size + 'px';
+                spark.style.height = size + 'px';
+                
+                // Colores aleatorios de la paleta elegida
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                spark.style.background = color;
+                spark.style.boxShadow = `0 0 ${size * 2}px ${size}px ${color}`;
+                
+                // Explosión mucho más amplia (Distancia aleatoria hasta 250px)
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 200 + 50; 
+                const tx = Math.cos(angle) * distance + 'px';
+                const ty = Math.sin(angle) * distance + 'px';
+                
+                // Duración aleatoria para que desaparezcan de forma asimétrica
+                const duration = (Math.random() * 0.8 + 0.6) + 's';
+                
+                // Pasar las variables CSS a la animación
+                spark.style.setProperty('--tx', tx);
+                spark.style.setProperty('--ty', ty);
+                spark.style.setProperty('--duration', duration);
+                
+                document.body.appendChild(spark);
+                
+                // Eliminar el elemento después de la animación para no saturar la memoria
+                setTimeout(() => spark.remove(), 1500); 
+            }
+
+            // 3. Lanzar cohetes pirotécnicos al cielo como parte del show
+            setTimeout(launchFirework, 100);
+            setTimeout(launchFirework, 400);
+            setTimeout(launchFirework, 700);
+        });
+
+        // --- LÓGICA DE LOS FUEGOS ARTIFICIALES ---
+        function launchFirework() {
+            // Posición de inicio aleatoria en la parte inferior
+            const startX = window.innerWidth * 0.1 + Math.random() * (window.innerWidth * 0.8);
+            const endX = startX + (Math.random() - 0.5) * 150; // Ligera desviación horizontal
+            const endY = window.innerHeight * 0.1 + Math.random() * (window.innerHeight * 0.4); // Altura de explosión aleatoria
+
+            const rocket = document.createElement('div');
+            rocket.className = 'rocket';
+            rocket.style.left = startX + 'px';
+            rocket.style.bottom = '0px';
+            document.body.appendChild(rocket);
+
+            // Animar el cohete subiendo usando Web Animations API
+            const animation = rocket.animate([
+                { transform: `translate(0, 0) scaleY(1)`, opacity: 1 },
+                { transform: `translate(${endX - startX}px, -${window.innerHeight - endY}px) scaleY(0.5)`, opacity: 0.5 }
+            ], {
+                duration: 700 + Math.random() * 300,
+                easing: 'ease-out'
+            });
+
+            // Cuando termine de subir, eliminar cohete y crear explosión
+            animation.onfinish = () => {
+                rocket.remove();
+                explodeFirework(endX, endY);
+            };
+        }
+
+        function explodeFirework(x, y) {
+            const numSparks = 60;
+            // Paleta de colores para pirotecnia (Rojo, Azul, Verde, Rosa, Amarillo, Naranja, Blanco)
+            const fwColors = ['#ff2a2a', '#2a7fff', '#2aff2a', '#ff2aff', '#ffff2a', '#ffaa2a', '#ffffff'];
+            const burstColor1 = fwColors[Math.floor(Math.random() * fwColors.length)];
+            const burstColor2 = fwColors[Math.floor(Math.random() * fwColors.length)];
+
+            // --- REFLEJO DINÁMICO EN EL AGUA ---
+            const waterFlash = document.getElementById('waterFlash');
+            const flash = document.createElement('div');
+            flash.style.position = 'absolute';
+            flash.style.top = '0'; flash.style.left = '0'; flash.style.right = '0'; flash.style.bottom = '0';
+            // Degradado radial centrado en la posición X de la explosión
+            flash.style.background = `radial-gradient(circle at ${x}px top, ${burstColor1} 0%, transparent 60%)`;
+            flash.style.opacity = '0.6';
+            flash.style.mixBlendMode = 'color-dodge'; // Efecto de luz intensa
+            flash.style.transition = 'opacity 1s ease-out';
+            waterFlash.appendChild(flash);
+            
+            // Iniciar el desvanecimiento rápido del reflejo en el agua
+            setTimeout(() => { flash.style.opacity = '0'; }, 50);
+            setTimeout(() => { flash.remove(); }, 1050);
+
+            for (let i = 0; i < numSparks; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'firework-spark';
+                spark.style.left = x + 'px';
+                spark.style.top = y + 'px';
+                
+                // Mezcla de dos colores en la explosión
+                const color = Math.random() > 0.5 ? burstColor1 : burstColor2;
+                spark.style.backgroundColor = color;
+                spark.style.boxShadow = `0 0 12px 3px ${color}`;
+
+                // Expandir en forma circular
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 180 + 40; // Distancia de dispersión
+                const tx = Math.cos(angle) * velocity + 'px';
+                const ty = Math.sin(angle) * velocity + 'px';
+
+                spark.style.setProperty('--tx', tx);
+                spark.style.setProperty('--ty', ty);
+                
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 1200);
+            }
+        }
+    </script>
+</body>
+</html>
